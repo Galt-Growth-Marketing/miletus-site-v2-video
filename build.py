@@ -294,8 +294,7 @@ def galeria(slug, nome, root="", lazy=False):
                f'<button type="button" class="gnext" aria-controls="{id_view}" aria-label="Próxima imagem">›</button>'
                f'<span class="gcount" aria-live="polite" aria-atomic="true">01 / {len(itens):02d}</span></div>')
     return (f'<figure class="gallery" aria-label="Galeria de {escape(nome, quote=True)}">'
-            f'<div class="gview" id="{id_view}">{"".join(slides)}</div>{nav}'
-            f'<figcaption class="gcaption">{escape(itens[0][1])}</figcaption></figure>')
+            f'<div class="gview" id="{id_view}">{"".join(slides)}</div>{nav}</figure>')
 
 def ficha(o):
     r = "../"

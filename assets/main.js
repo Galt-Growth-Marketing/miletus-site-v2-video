@@ -77,7 +77,7 @@ document.querySelectorAll('.gallery').forEach(gallery => {
       images[current].classList.add('on');
       images[current].removeAttribute('aria-hidden');
       count.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(images.length).padStart(2, '0');
-      caption.textContent = image.alt;
+      if (caption) caption.textContent = image.alt;
       preload(current, direction);
       return;
     }
