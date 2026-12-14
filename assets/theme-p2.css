@@ -555,16 +555,37 @@ h2,.shead h2,#empresa .stext h2,.sector-copy h2,.cbody h2,.ptxt h2,.ctitle{
 }
 
 /* AJUSTES-1412 */
-/* Telas largas: a partir de 1720 px (a janela de referência, metade de um ultrawide)
-   a página mantém o mesmo tamanho. Só as laterais escuras crescem; hero, banners,
-   fotos e textos não ampliam. A barra superior continua na largura toda, com a mesma altura. */
-:root{--frame-width:1720px}
-@media (min-width:1721px){
-  body{--frame-gutter:max(0px, calc((min(var(--viewport-inline-size), var(--frame-width)) - var(--site-width)) / 2))}
-  :is(.hero2, .phero, .sec, .sectors, .contact, .foot){margin-inline:calc(-1 * var(--frame-gutter))}
-  :is(.sec, .sec.tight, .sectors, .contact, .foot), #empresa{padding-inline:var(--frame-gutter)}
-  #empresa .colgraf-logo{right:calc(var(--frame-gutter) + var(--site-width) / 100)}
+/* AJUSTES-1412b */
+/* Telas largas (acima de 1440 px): fundos e fotos ocupam a tela toda, sem barras laterais.
+   O texto mantém a coluna de 1440 px e o mesmo tamanho de fonte.
+   As fotos que encostam na borda vão até a borda da tela, e as alturas acompanham a largura
+   para a foto não virar uma faixa cortada. */
+@media (min-width:1441px){
+  body{--vw:var(--viewport-inline-size);--g:max(0px, calc((var(--vw) - var(--site-width)) / 2))}
+
+  /* Segmentos: texto na coluna, foto até a borda direita */
+  .sectors.sectors{padding-right:0;grid-template-columns:calc(var(--site-width) / 1.9) minmax(0,1fr);min-height:clamp(560px, calc(var(--vw) * .3), 900px)}
+
+  /* Quem somos: foto até a borda esquerda, texto na coluna */
+  #empresa{padding-left:0;grid-template-columns:minmax(0,1fr) calc(var(--site-width) * .56);min-height:clamp(590px, calc(var(--vw) * .3), 900px)}
+  #empresa .about-photo{position:relative}
+  #empresa .about-photo img{position:absolute;inset:0;min-height:0}
+
+  /* Contato: fotos até a borda esquerda, formulário na coluna */
+  .contact.contact{padding-left:0;grid-template-columns:minmax(0,1fr) calc(var(--site-width) / 2)}
+  .contact-photos{height:clamp(520px, calc(var(--vw) * .571), 1100px);min-height:0}
+  .contact-photos img{min-height:0}
 }
+@media (min-width:2400px){
+  /* Em ultrawide, as duas fotos do contato ficam lado a lado para não virarem faixas finas */
+  .contact-photos{grid-template:minmax(0,1fr) / repeat(2,minmax(0,1fr));height:auto;min-height:clamp(850px, calc(var(--vw) * .29), 1100px)}
+}
+@media (min-width:1721px){
+  /* Hero e banners internos: a altura cresce com a largura, para manter o enquadramento da tela de 1720 px */
+  .hero2{height:clamp(640px, min(calc(var(--vw) / 2.383), calc(100svh - var(--header))), 1400px)}
+  .phero{height:clamp(360px, min(calc(var(--vw) / 4.78), 55svh), 760px)}
+}
+/* FIM-1412b */
 
 /* Logos de clientes: cartão mais alto, largura acompanha a logo e altura ótica por formato
    (logos largas e baixas, como Concremat e Consórcio TPF, ganham mais tamanho). */
