@@ -553,3 +553,38 @@ h2,.shead h2,#empresa .stext h2,.sector-copy h2,.cbody h2,.ptxt h2,.ctitle{
   .contact { background: var(--dark); }
   #empresa .colgraf-logo { right: calc(var(--screen-gutter) + var(--site-width) / 100); }
 }
+
+/* AJUSTES-1412 */
+/* Telas largas: a partir de 1720 px (a janela de referência, metade de um ultrawide)
+   a página mantém o mesmo tamanho. Só as laterais escuras crescem; hero, banners,
+   fotos e textos não ampliam. A barra superior continua na largura toda, com a mesma altura. */
+:root{--frame-width:1720px}
+@media (min-width:1721px){
+  body{--frame-gutter:max(0px, calc((min(var(--viewport-inline-size), var(--frame-width)) - var(--site-width)) / 2))}
+  :is(.hero2, .phero, .sec, .sectors, .contact, .foot){margin-inline:calc(-1 * var(--frame-gutter))}
+  :is(.sec, .sec.tight, .sectors, .contact, .foot), #empresa{padding-inline:var(--frame-gutter)}
+  #empresa .colgraf-logo{right:calc(var(--frame-gutter) + var(--site-width) / 100)}
+}
+
+/* Logos de clientes: cartão mais alto, largura acompanha a logo e altura ótica por formato
+   (logos largas e baixas, como Concremat e Consórcio TPF, ganham mais tamanho). */
+.loop .lg{width:auto;min-width:200px;height:200px;padding:0 30px}
+.loop .lg img[src]{width:auto;height:var(--lh,86px);max-width:none;max-height:none}
+.loop .lg img[src$="/amf.png"],.loop .lg img[src$="/bps.png"]{--lh:92px}
+.loop .lg img[src$="/cmat.png"]{--lh:72px}
+.loop .lg img[src$="/consorcio-tfp-nova-synergia.png"]{--lh:62px}
+.loop .lg img[src$="/lugare.png"],.loop .lg img[src$="/vital.png"]{--lh:72px}
+.loop .lg img[src$="/paneleiras.png"]{--lh:118px}
+.loop .lg img[src$="/prefeitura-gov-lindenberg.png"],.loop .lg img[src$="/seag-es.png"]{--lh:84px}
+.loop .lg img[src$="/prefeitura-jaguare.png"]{--lh:74px}
+.loop .lg img[src$="/prefeitura-mucurici.png"],.loop .lg img[src$="/prefeitura-pocos-de-caldas.png"]{--lh:76px}
+@media (max-width:900px){
+  .loop .lg{min-width:150px;height:150px;padding:0 20px}
+  .loop .lg img[src]{height:calc(var(--lh,86px) * .72)}
+}
+
+/* Galeria das obras: indicador enquanto a próxima foto carrega. */
+.gallery.is-loading .gview{cursor:progress}
+.gallery.is-loading .gview::after{content:"";position:absolute;z-index:3;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border:2px solid rgba(247,245,240,.25);border-top-color:#D6A95F;border-radius:50%;opacity:0;animation:gspin .8s linear infinite,gshow .2s .15s forwards}
+@keyframes gspin{to{transform:rotate(360deg)}}
+@keyframes gshow{to{opacity:1}}

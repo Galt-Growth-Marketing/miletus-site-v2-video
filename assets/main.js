@@ -8,14 +8,14 @@ window.addEventListener('error', revealAll);
 document.documentElement.classList.add('js');
 
 function waitForImage(image) {
-  if (typeof image.decode === 'function') return image.decode();
-
   return new Promise((resolve, reject) => {
     function settle() {
       image.removeEventListener('load', settle);
       image.removeEventListener('error', settle);
-      if (image.naturalWidth) resolve();
-      else reject(new Error('Imagem indisponível'));
+      if (!image.naturalWidth) return reject(new Error('Imagem indisponível'));
+      // decode() evita o piscar na troca, mas nunca bloqueia a foto que já carregou.
+      if (typeof image.decode === 'function') image.decode().catch(() => {}).then(resolve);
+      else resolve();
     }
     if (image.complete) settle();
     else {
@@ -38,6 +38,17 @@ document.querySelectorAll('.gallery').forEach(gallery => {
   let target = 0;
   let request = 0;
   let touchStart;
+  const load = index => {
+    const image = images[index];
+    if (image && !image.hasAttribute('src') && image.dataset.src) image.src = image.dataset.src;
+  };
+  // Baixa antes as fotos vizinhas, para a troca ser imediata ao clicar.
+  const preload = (from, direction) => {
+    const n = images.length;
+    load((from + direction + n) % n);
+    load((from + 2 * direction + n) % n);
+    load((from - direction + n) % n);
+  };
   const move = async direction => {
     const change = ++request;
     for (let attempt = 0; attempt < images.length; attempt += 1) {
@@ -47,13 +58,16 @@ document.querySelectorAll('.gallery').forEach(gallery => {
       if (unavailable.has(next)) continue;
 
       const image = images[next];
-      if (!image.hasAttribute('src')) image.src = image.dataset.src;
+      load(next);
+      gallery.classList.add('is-loading');
       try {
         await waitForImage(image);
       } catch {
         if (change !== request) return;
         unavailable.add(next);
         continue;
+      } finally {
+        if (change === request) gallery.classList.remove('is-loading');
       }
       if (change !== request) return;
 
@@ -64,6 +78,7 @@ document.querySelectorAll('.gallery').forEach(gallery => {
       images[current].removeAttribute('aria-hidden');
       count.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(images.length).padStart(2, '0');
       caption.textContent = image.alt;
+      preload(current, direction);
       return;
     }
   };
@@ -88,6 +103,9 @@ document.querySelectorAll('.gallery').forEach(gallery => {
   }, { passive: true });
   view.addEventListener('touchcancel', () => { touchStart = null; });
   gallery.classList.add('is-ready');
+  const warm = () => preload(0, 1);
+  if (images[0].complete) warm();
+  else images[0].addEventListener('load', warm, { once: true });
   const recoverFirstImage = () => {
     unavailable.add(0);
     if (current === 0 && target === 0) move(1);
