@@ -582,8 +582,16 @@ h2,.shead h2,#empresa .stext h2,.sector-copy h2,.cbody h2,.ptxt h2,.ctitle{
 }
 @media (min-width:1721px){
   /* Hero e banners internos: a altura cresce com a largura, para manter o enquadramento da tela de 1720 px */
-  .hero2{height:clamp(640px, min(calc(var(--vw) / 2.383), calc(100svh - var(--header))), 1400px)}
-  .phero{height:clamp(360px, min(calc(var(--vw) / 4.78), 55svh), 760px)}
+  .hero2{height:clamp(640px, min(calc(var(--vw) / 2.383), calc(100svh / var(--z, 1) - var(--header))), 1400px)}
+  .phero{height:clamp(360px, min(calc(var(--vw) / 4.78), calc(55svh / var(--z, 1))), 760px)}
+}
+@media (min-width:2561px){
+  /* Ultrawide: aumento discreto e uniforme da página inteira (como o zoom do navegador),
+     para a escala não parecer pequena. Fontes, menu, cards e espaçamentos crescem juntos. */
+  html{zoom:1.04;--z:1.04}
+}
+@media (min-width:3200px){
+  html{zoom:1.08;--z:1.08}
 }
 /* FIM-1412b */
 
